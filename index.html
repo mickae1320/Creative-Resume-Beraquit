@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beraquit Creative Resume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;700&display=swap');
+        
+        :root {
+            --manga-black: #1a1a1a;
+            --manga-white: #ffffff;
+            --action-red: #ff3e3e;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            background-image: radial-gradient(var(--manga-black) 0.5px, transparent 0.5px);
+            background-size: 15px 15px;
+            font-family: 'Oswald', sans-serif;
+            color: var(--manga-black);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .power-label, .jutsu-font, .nav-btn {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+        }
+
+        /* Manga Panel Styling */
+        .manga-panel {
+            background: white;
+            border: 4px solid var(--manga-black);
+            box-shadow: 8px 8px 0px var(--manga-black);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .manga-panel:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 12px 12px 0px var(--action-red);
+        }
+
+        /* Overlays */
+        .page-lock {
+            position: absolute;
+            inset: 0;
+            background: rgba(26, 26, 26, 0.98);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border: 4px solid black;
+        }
+
+        #unlock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--manga-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1);
+        }
+
+        .seal-circle {
+            width: 200px;
+            height: 200px;
+            border: 6px double white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* Power Level Bars */
+        .power-meter {
+            height: 24px;
+            background: #eee;
+            border: 2px solid var(--manga-black);
+            position: relative;
+        }
+
+        .power-fill {
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--action-red),
+                var(--action-red) 10px,
+                #cc0000 10px,
+                #cc0000 20px
+            );
+            width: 0%;
+            transition: width 1s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        .action-btn {
+            background: var(--manga-black);
+            color: white;
+            padding: 10px 20px;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .action-btn:hover {
+            background: var(--action-red);
+            transform: scale(1.05);
+        }
+
+        .nav-tab {
+            cursor: pointer;
+            transition: 0.3s;
+            background: white;
+            border: 3px solid black;
+            padding: 8px 16px;
+            transform: skew(-10deg);
+        }
+
+        .nav-tab.active {
+            background: var(--action-red);
+            color: white;
+            transform: skew(-10deg) scale(1.1);
+            z-index: 10;
+        }
+
+        .page-content {
+            display: none;
+            position: relative;
+            min-height: 500px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .impact-text:hover {
+            color: var(--action-red);
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            50% { transform: translate(-1px, -1px); }
+            100% { transform: translate(1px, 1px); }
+        }
+
+        .mini-game-input {
+            background: transparent;
+            border-bottom: 2px solid white;
+            color: white;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .profile-img-container {
+            filter: grayscale(100%) contrast(120%);
+            transition: filter 0.3s ease;
+        }
+        
+        .profile-img-container:hover {
+            filter: grayscale(0%) contrast(100%);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 overflow-hidden" id="main-body">
+
+    <!-- OVERALL ENTRY LOCK -->
+    <div id="unlock-overlay">
+        <div class="text-center text-white px-6">
+            <div class="seal-circle mx-auto mb-8">
+                <i class="fa-solid fa-scroll text-5xl mb-4"></i>
+                <span class="jutsu-font text-xl">PROFILE</span>
+            </div>
+            <h2 class="text-3xl mb-4 jutsu-font tracking-widest">Micah Kae T. Beraquit</h2>
+            <div class="flex flex-col items-center gap-4">
+                <input type="text" id="jutsu-input" placeholder="HINT: M _ _ _ H" 
+                    class="bg-transparent border-b-4 border-white text-3xl text-center focus:outline-none focus:border-red-500 transition-all jutsu-font py-2 max-w-xs">
+                <button onclick="checkEntryJutsu()" class="action-btn text-2xl mt-4">RELEASE SEAL!!</button>
+                <p id="error-msg" class="text-red-500 hidden font-bold mt-2">INVALID IDENTITY!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="max-w-5xl mx-auto opacity-0 transition-opacity duration-1000" id="content-container">
+        
+        <!-- NAV SYSTEM -->
+        <nav class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
+            <div onclick="navigateTo('basic')" class="nav-tab active font-bold" id="tab-basic">1. BASIC INFORMATION</div>
+            <div onclick="navigateTo('skills')" class="nav-tab font-bold" id="tab-skills">2. SKILLS</div>
+            <div onclick="navigateTo('saga')" class="nav-tab font-bold" id="tab-saga">3. EXPERIENCES</div>
+            <div onclick="navigateTo('extra')" class="nav-tab font-bold" id="tab-extra">4. EDUCATION</div>
+        </nav>
+
+        <!-- PAGE 1: BASIC INFORMATION (Unlocked by Entry) -->
+        <section id="page-basic" class="page-content active">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-8 manga-panel p-8">
+                    <div class="absolute top-0 right-0 p-3 bg-black text-white font-bold -rotate-2">IDENTIFIED</div>
+                    <h1 class="text-6xl md:text-8xl impact-text leading-none mb-4 uppercase">MICAH KAE T. BERAQUIT</h1>
+                    <p class="text-2xl font-bold italic text-red-600 mb-6 italic">"Unlocking gates of growth."</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm md:text-base">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-phone text-red-600 w-4"></i><span>09604416973</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-envelope text-red-600 w-4"></i><span>micahkaet.beraquit@gmail.com</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-calendar text-red-600 w-4"></i><span>10-20-05</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-location text-red-600 w-4"></i><span>#9808 Rosal St. Barangay Vitalez Parañaque City</span></div>
+                        <div class="flex items-center gap-2"><i class="fa-brands fa-instagram text-red-600 w-4"></i><span>mickae_13</span></div>
+
+                    </div>
+                </div>
+                <div class="md:col-span-4 manga-panel p-4 flex flex-col items-center justify-center bg-gray-50">
+                    <div class="w-full aspect-square border-4 border-black relative overflow-hidden group profile-img-container">
+                        <img src="micah.jpg" 
+                             alt="Micah Profile" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 border-[12px] border-white/20 pointer-events-none"></div>
+                    </div>
+                    <p class="mt-4 font-bold text-center tracking-widest text-xl jutsu-font">MICAH</p>
+                    <div class="w-full h-1 bg-black mt-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: SKILLS (Unlocked by Math Challenge) -->
+        <section id="page-skills" class="page-content">
+            <div id="lock-skills" class="page-lock manga-panel">
+                <i class="fa-solid fa-brain text-5xl mb-4 text-red-500"></i>
+                <h3 class="jutsu-font text-3xl mb-2">INTELLECT SEAL</h3>
+                <p class="mb-6">Solve to reveal abilities: <span id="math-question" class="font-bold text-yellow-400"></span></p>
+                <input type="number" id="math-answer" class="mini-game-input w-24">
+                <button onclick="unlockSkills()" class="action-btn">DECIPHER</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="manga-panel p-6">
+                    <h2 class="text-4xl mb-6 border-b-4 border-black inline-block">SKILLS</h2>
+                    <div class="space-y-6">
+                        <div><div class="flex justify-between font-bold"><span>STENOGRAPHY</span><span>80%</span></div><div class="power-meter"><div class="power-fill" data-level="80%"></div></div></div>
+                        <div><div class="flex justify-between font-bold"><span>GOOGLE WORKSPACE</span><span>90%</span></div><div class="power-meter"><div class="power-fill" data-level="90%"></div></div></div>
+                        <div><div class="flex justify-between font-bold"><span>CANVA</span><span>75%</span></div><div class="power-meter"><div class="power-fill" data-level="80%"></div></div></div>
+                    </div>
+                </div>
+                <div class="manga-panel p-6">
+                    <h2 class="text-4xl mb-6 border-b-4 border-black inline-block">PASSIVE BUFFS</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 border-2 border-black bg-gray-50 flex flex-col items-center text-center"><i class="fa-solid fa-comments text-3xl mb-2"></i><span class="font-bold uppercase text-xs">Communication</span></div>
+                        <div class="p-4 border-2 border-black bg-gray-50 flex flex-col items-center text-center"><i class="fa-solid fa-users text-3xl mb-2"></i><span class="font-bold uppercase text-xs">Leadership</span></div>
+                        <div class="p-4 border-2 border-black bg-gray-50 flex flex-col items-center text-center"><i class="fa-solid fa-brain text-3xl mb-2"></i><span class="font-bold uppercase text-xs">Adaptability</span></div>
+                        <div class="p-4 border-2 border-black bg-gray-50 flex flex-col items-center text-center"><i class="fa-solid fa-heart text-3xl mb-2"></i><span class="font-bold uppercase text-xs">Emotional Resonance</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: EXPERIENCE (Unlocked by Logic Challenge) -->
+        <section id="page-saga" class="page-content">
+            <div id="lock-saga" class="page-lock manga-panel">
+                <i class="fa-solid fa-key text-5xl mb-4 text-blue-400"></i>
+                <h3 class="jutsu-font text-3xl mb-2">MEMORY SEAL</h3>
+                <p class="mb-6">Repeat the sequence: <span id="logic-display" class="font-bold text-blue-400">???</span></p>
+                <div class="flex gap-2 mb-4">
+                    <button onclick="inputLogic(1)" class="w-12 h-12 bg-gray-700 border border-white">1</button>
+                    <button onclick="inputLogic(2)" class="w-12 h-12 bg-gray-700 border border-white">2</button>
+                    <button onclick="inputLogic(3)" class="w-12 h-12 bg-gray-700 border border-white">3</button>
+                </div>
+                <button onclick="resetLogic()" class="text-xs underline">Retry Pattern</button>
+            </div>
+            <div class="manga-panel p-8 bg-white">
+                <h2 class="text-4xl mb-8">CHRONICLES OF EXPERIENCE</h2>
+                <div class="space-y-12">
+                    <div class="relative pl-10 border-l-4 border-black">
+                        <div class="absolute -left-[14px] top-0 w-6 h-6 bg-red-600 border-4 border-black rounded-full"></div>
+                        <h3 class="text-3xl font-bold">ARC 1: Central Stuent Council - BSOA Representative @ PUP Parañaque</h3>
+                        <p class="text-lg text-gray-600 mb-4 italic"> (SEP 2025 - PRESENT)</p>
+                        <ul class="list-disc ml-5 space-y-2 text-gray-800"></ul>
+                    </div>
+                    <div class="relative pl-10 border-l-4 border-black">
+                        <div class="absolute -left-[14px] top-0 w-6 h-6 bg-red-600 border-4 border-black rounded-full"></div>
+                        <h3 class="text-3xl font-bold">ARC 2: CASHIER & BARISTA @ ATTEATUDE MILKTEA</h3>
+                        <p class="text-lg text-gray-600 mb-4 italic"> (AUG 2023 - JAN 2024)</p>
+                        <ul class="list-disc ml-5 space-y-2 text-gray-800"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: EDUCATION (Unlocked by Reflex Challenge) -->
+        <section id="page-extra" class="page-content">
+            <div id="lock-extra" class="page-lock manga-panel">
+                <i class="fa-solid fa-bolt text-5xl mb-4 text-yellow-400"></i>
+                <h3 class="jutsu-font text-3xl mb-2">SPEED SEAL</h3>
+                <p class="mb-6">Hit the target <span id="click-count">5</span> more times!</p>
+                <button id="reflex-target" onclick="hitTarget()" class="w-16 h-16 bg-red-600 rounded-full border-4 border-white transition-all transform hover:scale-110 active:scale-90">GO!</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="manga-panel p-6">
+                    <h2 class="text-3xl mb-4 border-b-4 border-black inline-block uppercase">TERTIARY</h2>
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-xl uppercase">B.S. Office Administration</h4>
+                        <p class="text-gray-600">Polytechnic University of the Philippines Parañaque Campus | 2024 - Present</p>
+                    </div>
+                </div>
+                <div class="manga-panel p-6 bg-white-900 text-black">
+                    <h2 class="text-3xl mb-4 border-b-4 border-black inline-block uppercase">SENIOR HIGH SCHOOL</h2>
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-xl uppercase">Humanities and Social Sciences</h4>
+                        <p class="text-gray-600">Parañaque National High School - MAIN | 2017 - 2023</p>
+                        <p class="font-bold text-red-600">Graduated With Honors</p>       
+                                     </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-gray-500 font-bold uppercase py-8 border-t-2 border-black border-dashed">
+        </footer>
+    </div>
+
+    <script>
+        // STATE MANAGEMENT
+        const state = {
+            unlocked: { basic: true, skills: false, saga: false, extra: false },
+            mathResult: 0,
+            logicPattern: [],
+            logicInput: [],
+            clickRemains: 5
+        };
+
+        // ENTRY JUTSU
+        function checkEntryJutsu() {
+            const input = document.getElementById('jutsu-input').value.trim().toUpperCase();
+            if (input === "MICAH") {
+                document.getElementById('unlock-overlay').style.transform = "translateY(-100%)";
+                document.getElementById('content-container').classList.replace('opacity-0', 'opacity-1');
+                document.getElementById('main-body').classList.remove('overflow-hidden');
+            } else {
+                document.getElementById('error-msg').classList.remove('hidden');
+            }
+        }
+
+        // NAVIGATION
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('tab-' + pageId).classList.add('active');
+
+            if (pageId === 'skills' && !state.unlocked.skills) setupMath();
+            if (pageId === 'saga' && !state.unlocked.saga) setupLogic();
+            if (pageId === 'extra' && !state.unlocked.extra) setupReflex();
+            
+            if (state.unlocked[pageId]) animatePowerBars(pageId);
+        }
+
+        // CHALLENGE 1: MATH (ABILITIES)
+        function setupMath() {
+            const a = Math.floor(Math.random() * 20) + 10;
+            const b = Math.floor(Math.random() * 20) + 5;
+            state.mathResult = a + b;
+            document.getElementById('math-question').innerText = `${a} + ${b} = ?`;
+        }
+
+        function unlockSkills() {
+            const ans = parseInt(document.getElementById('math-answer').value);
+            if (ans === state.mathResult) {
+                state.unlocked.skills = true;
+                document.getElementById('lock-skills').classList.add('hidden');
+                animatePowerBars('skills');
+            }
+        }
+
+        // CHALLENGE 2: LOGIC (SAGA)
+        function setupLogic() {
+            state.logicPattern = [Math.ceil(Math.random()*3), Math.ceil(Math.random()*3), Math.ceil(Math.random()*3)];
+            state.logicInput = [];
+            const display = document.getElementById('logic-display');
+            display.innerText = state.logicPattern.join(' - ');
+            setTimeout(() => display.innerText = "???", 1500);
+        }
+
+        function inputLogic(num) {
+            state.logicInput.push(num);
+            if (state.logicInput.length === state.logicPattern.length) {
+                if (JSON.stringify(state.logicInput) === JSON.stringify(state.logicPattern)) {
+                    state.unlocked.saga = true;
+                    document.getElementById('lock-saga').classList.add('hidden');
+                } else {
+                    alert("SEQUENCE FAILED! TRY AGAIN.");
+                    resetLogic();
+                }
+            }
+        }
+
+        function resetLogic() { setupLogic(); }
+
+        // CHALLENGE 3: REFLEX (INVENTORY)
+        function setupReflex() {
+            state.clickRemains = 5;
+            document.getElementById('click-count').innerText = state.clickRemains;
+        }
+
+        function hitTarget() {
+            state.clickRemains--;
+            document.getElementById('click-count').innerText = state.clickRemains;
+            
+            const btn = document.getElementById('reflex-target');
+            btn.style.position = 'absolute';
+            btn.style.left = Math.random() * 80 + '%';
+            btn.style.top = Math.random() * 80 + '%';
+
+            if (state.clickRemains <= 0) {
+                state.unlocked.extra = true;
+                document.getElementById('lock-extra').classList.add('hidden');
+            }
+        }
+
+        function animatePowerBars(pageId) {
+            if (pageId !== 'skills') return;
+            const bars = document.querySelectorAll('.power-fill');
+            bars.forEach(bar => {
+                bar.style.width = '0%';
+                setTimeout(() => bar.style.width = bar.getAttribute('data-level'), 100);
+            });
+        }
+    </script>
+</body>
+</html>
